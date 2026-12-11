@@ -7,7 +7,12 @@ const crypto = require('crypto');
 const ROOT = path.join(__dirname, '..');
 const L = '@n8n/n8n-nodes-langchain.';
 const STORE = { __rl: true, mode: 'id', value: 'documents_entreprise' };
-const EMBEDDING_MODEL = 'models/gemini-embedding-001';
+// Written as an expression ("=..."): n8n's model dropdown does not always list
+// gemini-embedding-001 for free-tier keys and would flag the fixed value.
+const EMBEDDING_MODEL = '=models/gemini-embedding-001';
+// Flash Lite: highest free-tier rate limit, enough for an agent that calls
+// the model several times per question.
+const CHAT_MODEL = 'models/gemini-3.5-flash-lite';
 
 // Stable ids, so the file does not change on every build.
 const id = (seed) => {
@@ -67,7 +72,9 @@ const nodes = [
   node('Chat avec les collaborateurs', L + 'chatTrigger', 1.5, [0, 820], { options: {} },
     { webhookId: id('chat-webhook') }),
   node("Agent IA de l'entreprise", L + 'agent', 3.1, [300, 820], { options: { systemMessage } }),
-  node('Modèle Gemini', L + 'lmChatGoogleGemini', 1.2, [180, 1060], { options: { temperature: 0.2 } }),
+  node('Modèle Gemini', L + 'lmChatGoogleGemini', 1.2, [180, 1060], {
+    modelName: CHAT_MODEL, options: { temperature: 0.2 },
+  }),
   node('Mémoire de conversation', L + 'memoryBufferWindow', 1.4, [340, 1060], { contextWindowLength: 10 }),
   node('documents_entreprise', L + 'vectorStoreInMemory', 1.4, [560, 1060], {
     mode: 'retrieve-as-tool',

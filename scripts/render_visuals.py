@@ -3,7 +3,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = {"cover.html": (1280, 640), "architecture.html": (1400, 770), "test-results.html": (1400, 440)}
+PAGES = {"cover.html": (1280, 640), "architecture.html": (1400, 770), "test-results.html": (1400, 470)}
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])

@@ -39,6 +39,13 @@ test('workflow: documents and questions are embedded with the same model', () =>
   const a = byName('Embeddings Gemini (ingestion)').parameters.modelName;
   const b = byName('Embeddings Gemini (recherche)').parameters.modelName;
   assert.strictEqual(a, b);
+  assert.match(a, /gemini-embedding-001$/);
+});
+
+test('workflow: the chat model is pinned to a free-tier friendly Gemini model', () => {
+  const model = byName('Modèle Gemini').parameters;
+  assert.strictEqual(model.modelName, 'models/gemini-3.5-flash-lite');
+  assert.strictEqual(model.options.temperature, 0.2);
 });
 
 test('workflow: every AI sub-node is plugged into the right parent', () => {
