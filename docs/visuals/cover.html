@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1280px;height:640px;background:#121217;font-family:Inter,sans-serif;color:#F4F4EF;overflow:hidden;position:relative}
+.grid{position:absolute;inset:0;background-image:radial-gradient(#2a2a33 1px,transparent 1px);background-size:24px 24px;opacity:.8}
+.glow{position:absolute;width:680px;height:680px;right:-180px;top:-300px;background:radial-gradient(circle,rgba(226,242,92,.15),transparent 65%)}
+.glow2{position:absolute;width:520px;height:520px;left:-200px;bottom:-320px;background:radial-gradient(circle,rgba(94,200,255,.10),transparent 65%)}
+.wrap{position:relative;padding:60px 72px}
+.kicker{display:inline-flex;gap:10px;align-items:center;font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#E2F25C}
+.kicker i{width:8px;height:8px;border-radius:50%;background:#E2F25C;display:inline-block}
+h1{font-family:"Inter Display",Inter,sans-serif;font-size:60px;line-height:1.03;font-weight:800;letter-spacing:-2px;margin-top:18px;max-width:980px}
+h1 span{color:#E2F25C}
+p.sub{font-size:21px;color:#A3A3AF;margin-top:16px;max-width:820px;line-height:1.4}
+
+.flow{position:absolute;left:72px;right:72px;bottom:118px;height:150px;display:flex;align-items:center}
+.docs{position:relative;width:200px;height:120px}
+.doc{position:absolute;width:86px;height:108px;border-radius:10px;background:#1C1C24;border:1.5px solid #3A3A46;padding:12px 10px}
+.doc b{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 7px;border-radius:6px;color:#121217}
+.doc i{display:block;height:5px;border-radius:3px;background:#34343F;margin-top:9px}
+.doc i.s{width:60%}
+.d1{left:0;top:12px;transform:rotate(-7deg)}
+.d2{left:54px;top:2px;transform:rotate(1deg)}
+.d3{left:108px;top:10px;transform:rotate(8deg)}
+.node{height:78px;border-radius:14px;border:1.5px solid #3A3A46;background:#1C1C24;display:flex;flex-direction:column;justify-content:center;padding:0 18px;min-width:150px}
+.node b{font-size:15px;font-weight:600}
+.node small{font-size:12.5px;color:#8B8B97;margin-top:4px}
+.node.hl{background:#E2F25C;border-color:#E2F25C;color:#121217}
+.node.hl small{color:#3d4210}
+.store{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cyl{width:96px;height:96px;position:relative}
+.cyl .top,.cyl .bot{position:absolute;left:0;width:96px;height:26px;border-radius:50%;border:1.5px solid #5EC8FF;background:#16202A}
+.cyl .top{top:0;z-index:2}.cyl .bot{bottom:0}
+.cyl .mid{position:absolute;left:0;top:13px;width:96px;height:70px;border-left:1.5px solid #5EC8FF;border-right:1.5px solid #5EC8FF;background:#16202A}
+.cyl .dots{position:absolute;top:36px;left:18px;right:18px;display:flex;flex-wrap:wrap;gap:6px;z-index:3}
+.cyl .dots span{width:7px;height:7px;border-radius:50%;background:#5EC8FF;opacity:.85}
+.store b{font-size:13px;font-weight:600;color:#C9C9D2}
+.arrow{flex:1;height:2px;background:#4A4A57;position:relative;margin:0 8px}
+.arrow:after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid #4A4A57;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.arrow.y{background:#E2F25C}.arrow.y:after{border-left-color:#E2F25C}
+.arrow.c{background:#5EC8FF}.arrow.c:after{border-left-color:#5EC8FF}
+.answer{width:250px;border-radius:14px;background:#1C1C24;border:1.5px solid #3A3A46;padding:14px 16px;font-size:13px;line-height:1.45;color:#D8D8E0}
+.answer .q{color:#8B8B97;font-size:12px;margin-bottom:6px}
+.answer .src{display:inline-block;margin-top:8px;font-size:11.5px;border-radius:6px;padding:3px 8px;background:#26261F;color:#E2F25C;border:1px solid #4a4f1f}
+
+.foot{position:absolute;left:72px;right:72px;bottom:40px;display:flex;justify-content:space-between;align-items:center;font-size:15px;color:#8B8B97}
+.tags{display:flex;gap:10px}
+.tag{border:1px solid #3A3A46;border-radius:999px;padding:6px 14px;color:#C9C9D2;font-size:14px}
+</style></head><body>
+<div class="grid"></div><div class="glow"></div><div class="glow2"></div>
+<div class="wrap">
+  <div class="kicker"><i></i>AI agent case study · RAG</div>
+  <h1>Ask the company's documents.<br><span>Get sourced answers.</span></h1>
+  <p class="sub">An n8n AI agent that ingests internal files, searches them by meaning and answers with the source, plus what to watch.</p>
+</div>
+<div class="flow">
+  <div class="docs">
+    <div class="doc d1"><b style="background:#F87171">PDF</b><i></i><i></i><i class="s"></i><i></i></div>
+    <div class="doc d2"><b style="background:#60A5FA">DOCX</b><i></i><i class="s"></i><i></i><i></i></div>
+    <div class="doc d3"><b style="background:#4ADE80">CSV</b><i></i><i></i><i></i><i class="s"></i></div>
+  </div>
+  <div class="arrow"></div>
+  <div class="node"><b>Chunk &amp; embed</b><small>1 000 chars · Gemini</small></div>
+  <div class="arrow c"></div>
+  <div class="store"><div class="cyl"><div class="bot"></div><div class="mid"></div><div class="top"></div><div class="dots"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><b>Vector store</b></div>
+  <div class="arrow c"></div>
+  <div class="node hl"><b>AI agent</b><small>search · reason · cite</small></div>
+  <div class="arrow y"></div>
+  <div class="answer"><div class="q">“What is the meal allowance?”</div>7 500 FCFA per day, approved by the manager, then accounting.<br><span class="src">source: procedures_internes.md</span></div>
+</div>
+<div class="foot">
+  <div class="tags"><span class="tag">n8n</span><span class="tag">AI Agent</span><span class="tag">RAG</span><span class="tag">Google Gemini</span><span class="tag">Vector store</span></div>
+  <div>Imdad Alara · AI &amp; automation</div>
+</div>
+</body></html>

@@ -1,0 +1,358 @@
+{
+  "name": "Agent IA documents entreprise (RAG)",
+  "nodes": [
+    {
+      "id": "e5051ba5-7e22-6b58-9ca3-3712cf76e7e2",
+      "name": "Note ingestion",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -260
+      ],
+      "parameters": {
+        "width": 1180,
+        "height": 840,
+        "color": 4,
+        "content": "## 1. Ingestion des documents\nOuvre le formulaire (bouton Execute workflow ou URL de production), dépose les fichiers de l'entreprise (PDF, Word, TXT, CSV, Markdown).\nChaque fichier est découpé en extraits, transformé en vecteurs (embeddings Gemini) et rangé dans la base vectorielle **documents_entreprise**."
+      }
+    },
+    {
+      "id": "927b8062-6dfa-b832-b8b1-23f08d8cdde2",
+      "name": "Note agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        620
+      ],
+      "parameters": {
+        "width": 1180,
+        "height": 820,
+        "color": 5,
+        "content": "## 2. Agent IA de l'entreprise\nPose tes questions dans le chat (bouton Open chat). L'agent cherche les passages pertinents dans la base vectorielle, répond en citant ses sources et propose des points à retenir.\n\n⚠️ La base en mémoire se vide si l'instance redémarre : pour la production, remplacer par Postgres PGVector (Neon), Supabase ou Qdrant."
+      }
+    },
+    {
+      "id": "9655117f-033a-5aa6-c80f-29997dafb251",
+      "name": "Formulaire de dépôt",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "formTitle": "Base de connaissances de l'entreprise",
+        "formDescription": "Déposez les documents que l'assistant IA doit connaître.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Documents",
+              "fieldName": "documents",
+              "fieldType": "file",
+              "multipleFiles": true,
+              "acceptFileTypes": ".pdf,.docx,.txt,.csv,.md",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "a52b8e3a-da9c-c63f-99a1-d4f58462590d"
+    },
+    {
+      "id": "a514f8e0-2778-ccd9-f272-569a27c91f14",
+      "name": "Séparer les fichiers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Code of the n8n node \"Séparer les fichiers\".\n// The upload form sends every file of one submission in a single item.\n// This turns each file into its own item, under the binary key \"data\",\n// and keeps its name so the agent can cite the source document.\n\nfunction splitFiles(items) {\n  const sortie = [];\n  for (const item of items) {\n    for (const fichier of Object.values(item.binary || {})) {\n      sortie.push({\n        json: { fichier: fichier.fileName, type: fichier.mimeType },\n        binary: { data: fichier },\n      });\n    }\n  }\n  if (sortie.length === 0) {\n    throw new Error('Aucun fichier reçu');\n  }\n  return sortie;\n}\n\nreturn splitFiles($input.all());\n"
+      }
+    },
+    {
+      "id": "ed673bfb-1412-dbcb-a502-cef56cccee2c",
+      "name": "Indexer dans la base vectorielle",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "documents_entreprise"
+        }
+      }
+    },
+    {
+      "id": "2e0791e6-529c-fbc3-46d5-9b30f4ce91e4",
+      "name": "Embeddings Gemini (ingestion)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        400,
+        240
+      ],
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      }
+    },
+    {
+      "id": "f02426ef-8b23-4c97-d5d4-46ad03f578c2",
+      "name": "Lecteur de documents",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        240
+      ],
+      "parameters": {
+        "dataType": "binary",
+        "binaryMode": "specificField",
+        "binaryDataKey": "data",
+        "loader": "auto",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "fichier",
+                "value": "={{ $json.fichier }}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "45e9125f-c754-0a6c-b4fb-d2c8cfe85631",
+      "name": "Découpage en extraits",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        740,
+        400
+      ],
+      "parameters": {
+        "chunkSize": 1000,
+        "chunkOverlap": 200,
+        "options": {}
+      }
+    },
+    {
+      "id": "4f5cc7ad-37e9-4f7c-d156-18c28dfe6e26",
+      "name": "Chat avec les collaborateurs",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        820
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "webhookId": "dfaf3d9c-f1f4-b8de-185b-43106a71765d"
+    },
+    {
+      "id": "1599c118-ca62-4d47-53f9-39703e59c1a3",
+      "name": "Agent IA de l'entreprise",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        300,
+        820
+      ],
+      "parameters": {
+        "options": {
+          "systemMessage": "Tu es l'assistant IA interne de l'entreprise. Tu réponds aux questions des collaborateurs à partir des documents internes qui ont été ingérés (procédures, rapports, contrats, données de ventes, politiques RH, etc.).\n\nMéthode :\n1. Pour toute question qui concerne l'entreprise, utilise TOUJOURS l'outil \"documents_entreprise\" avant de répondre. Si la question a plusieurs parties, fais plusieurs recherches avec des mots-clés précis.\n2. Réponds en français, de façon claire et structurée : la réponse directe d'abord, puis les détails utiles (chiffres, dates, responsables, étapes).\n3. Indique la source de chaque information importante (nom du fichier, champ \"fichier\" des extraits trouvés).\n4. Quand c'est utile, ajoute une courte section \"À retenir\" : tendances, risques, incohérences entre documents ou actions concrètes que tu en déduis. Présente-la clairement comme ton analyse.\n5. Si l'information n'est pas dans les documents, dis-le simplement (\"Je ne trouve pas cette information dans les documents fournis\") et n'invente jamais de chiffres ni de règles."
+        }
+      }
+    },
+    {
+      "id": "eeb51b7d-4eac-5512-9dc2-398891624e76",
+      "name": "Modèle Gemini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        1060
+      ],
+      "parameters": {
+        "options": {
+          "temperature": 0.2
+        }
+      }
+    },
+    {
+      "id": "e49c8526-1b98-bb33-c5fb-c4b58dafbce9",
+      "name": "Mémoire de conversation",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        340,
+        1060
+      ],
+      "parameters": {
+        "contextWindowLength": 10
+      }
+    },
+    {
+      "id": "b7ecdc6a-b14a-5e93-77de-19935ac7580f",
+      "name": "documents_entreprise",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        560,
+        1060
+      ],
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Recherche dans les documents internes de l'entreprise (procédures, rapports, contrats, chiffres, politiques). À utiliser pour toute question sur l'entreprise.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "documents_entreprise"
+        },
+        "topK": 6
+      }
+    },
+    {
+      "id": "07baee93-fc03-4105-da7a-007a761b102f",
+      "name": "Embeddings Gemini (recherche)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        640,
+        1220
+      ],
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      }
+    }
+  ],
+  "connections": {
+    "Formulaire de dépôt": {
+      "main": [
+        [
+          {
+            "node": "Séparer les fichiers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Séparer les fichiers": {
+      "main": [
+        [
+          {
+            "node": "Indexer dans la base vectorielle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini (ingestion)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Indexer dans la base vectorielle",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lecteur de documents": {
+      "ai_document": [
+        [
+          {
+            "node": "Indexer dans la base vectorielle",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Découpage en extraits": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Lecteur de documents",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat avec les collaborateurs": {
+      "main": [
+        [
+          {
+            "node": "Agent IA de l'entreprise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modèle Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent IA de l'entreprise",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mémoire de conversation": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agent IA de l'entreprise",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "documents_entreprise": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent IA de l'entreprise",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini (recherche)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "documents_entreprise",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

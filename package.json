@@ -1,0 +1,10 @@
+{
+  "name": "n8n-rag-company-documents-agent",
+  "version": "1.0.0",
+  "description": "n8n AI agent that answers company questions from ingested documents (RAG with Gemini).",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build_workflow.js",
+    "test": "node --test tests/*.test.js"
+  }
+}

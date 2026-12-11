@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1400px;height:440px;background:#FFFFFF;font-family:Inter,sans-serif;color:#16161D;padding:44px 48px}
+h2{font-size:26px;font-weight:700;letter-spacing:-.4px}
+.sub{font-size:15px;color:#6B6B78;margin-top:6px}
+.row{display:flex;gap:28px;margin-top:28px}
+.card{border-radius:16px;overflow:hidden}
+.term{flex:0 0 790px;background:#15151B;color:#D8D8E0;font-family:"DejaVu Sans Mono",monospace;font-size:13.2px;line-height:1.85}
+.bar{height:38px;background:#20202A;display:flex;align-items:center;gap:8px;padding:0 16px}
+.bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.bar span{margin-left:12px;color:#8B8B97;font-family:Inter,sans-serif;font-size:13px}
+.body{padding:16px 20px 20px}.body div{white-space:pre}
+.pass{color:#9BE36B;font-weight:700}
+.dim{color:#8B8B97}
+.ok{color:#E2F25C;font-weight:700}
+.side{flex:1;border:1.5px solid #E6E6E0;background:#FBFBF8;padding:20px 22px}
+.side b{font-size:16px}
+.item{display:flex;gap:12px;margin-top:16px;font-size:14.2px;line-height:1.45;color:#3A3A46}
+.item .k{flex:none;width:24px;height:24px;border-radius:7px;background:#ECFADF;color:#2F7A12;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+.item strong{color:#16161D}
+</style></head><body>
+<h2>Checked before shipping</h2>
+<p class="sub">The Code node logic and the wiring of the exported workflow are tested with Node.js (<code>npm test</code>).</p>
+<div class="row">
+  <div class="card term">
+    <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span>npm test</span></div>
+    <div class="body">
+<div><span class="pass">✔</span> splitFiles: one item per uploaded file, with its name kept</div>
+<div><span class="pass">✔</span> splitFiles: refuses a submission without files</div>
+<div><span class="pass">✔</span> workflow: ingestion and search use the same vector store</div>
+<div><span class="pass">✔</span> workflow: documents and questions are embedded with the same model</div>
+<div><span class="pass">✔</span> workflow: every AI sub-node is plugged into the right parent</div>
+<div><span class="pass">✔</span> workflow: the loader reads the field written by the Code node…</div>
+<div><span class="pass">✔</span> workflow: no credentials or secrets are shipped in the file</div>
+<div class="dim">ℹ tests 7</div>
+<div><span class="ok">ℹ pass 7</span>   <span class="dim">ℹ fail 0   ℹ duration_ms 58</span></div>
+    </div>
+  </div>
+  <div class="card side">
+    <b>Why these checks matter in RAG</b>
+    <div class="item"><span class="k">1</span><div><strong>Same store, same model.</strong> If documents and questions are embedded differently, search silently returns nothing useful.</div></div>
+    <div class="item"><span class="k">2</span><div><strong>Source kept per file.</strong> Each chunk carries its file name, so every answer can say where it comes from.</div></div>
+    <div class="item"><span class="k">3</span><div><strong>Safe to share.</strong> The exported JSON holds no API key: each user plugs in their own credential.</div></div>
+  </div>
+</div>
+</body></html>

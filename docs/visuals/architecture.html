@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1400px;height:770px;background:#FFFFFF;font-family:Inter,sans-serif;color:#16161D;padding:40px 48px;position:relative}
+h2{font-size:26px;font-weight:700;letter-spacing:-.4px}
+.sub{font-size:15px;color:#6B6B78;margin-top:6px}
+.lane{position:absolute;left:48px;right:48px;border-radius:18px;padding:18px 22px}
+.lane.a{top:118px;height:240px;background:#F6F8EC;border:1.5px solid #E3E9C4}
+.lane.b{top:500px;height:240px;background:#EEF6FB;border:1.5px solid #CFE3F0}
+.lane h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#5B6316}
+.lane.b h3{color:#1E5A7A}
+.lane .when{font-size:13px;color:#6B6B78;margin-top:3px}
+.row{position:absolute;left:22px;right:22px;top:70px;display:flex;align-items:center}
+.box{width:176px;height:136px;flex:none;border-radius:14px;background:#FFFFFF;border:1.5px solid #DADAD2;padding:14px 14px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.box .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#16161D;color:#fff;font-size:12px;font-weight:700;align-items:center;justify-content:center}
+.box b{display:block;font-size:15px;margin-top:8px}
+.box small{display:block;font-size:12.5px;color:#6B6B78;margin-top:5px;line-height:1.4}
+.box code{font-family:"DejaVu Sans Mono",monospace;font-size:11.5px;background:#F1F1EC;border-radius:5px;padding:1px 5px;color:#3A3A46}
+.box.dark{background:#16161D;border-color:#16161D;color:#F4F4EF}
+.box.dark small{color:#A3A3AF}.box.dark .n{background:#E2F25C;color:#16161D}
+.box.dark code{background:#2A2A33;color:#E2F25C}
+.arr{flex:1;height:2px;background:#9A9AA3;position:relative;margin:0 6px}
+.arr:after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid #9A9AA3;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.store{position:absolute;left:900px;top:380px;width:380px;height:96px;border-radius:18px;background:#16202A;color:#E6F4FF;display:flex;align-items:center;gap:18px;padding:0 22px;z-index:3;box-shadow:0 10px 30px rgba(22,32,42,.18)}
+.store .cyl{width:52px;height:62px;position:relative;flex:none}
+.cyl .t,.cyl .b{position:absolute;left:0;width:52px;height:16px;border-radius:50%;border:1.5px solid #5EC8FF;background:#1E2C38}
+.cyl .t{top:0;z-index:2}.cyl .b{bottom:0}
+.cyl .m{position:absolute;left:0;top:8px;width:52px;height:46px;border-left:1.5px solid #5EC8FF;border-right:1.5px solid #5EC8FF;background:#1E2C38}
+.store b{font-size:17px}
+.store small{display:block;font-size:12.5px;color:#9FC4DC;margin-top:5px;line-height:1.45}
+.store code{font-family:"DejaVu Sans Mono",monospace;font-size:12px;color:#5EC8FF}
+.vl{position:absolute;width:2px;background:#5EC8FF;z-index:2}
+.ah{position:absolute;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid #5EC8FF;z-index:2}
+.ah.up{border-top:none;border-bottom:9px solid #5EC8FF}
+.tagw{position:absolute;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1E5A7A;background:#fff;border:1.5px solid #CFE3F0;border-radius:999px;padding:3px 10px;z-index:4}
+</style></head><body>
+<h2>How it works</h2>
+<p class="sub">Two flows share one vector store: documents go in once, questions come back any time.</p>
+
+<div class="lane a">
+  <h3>1 · Ingestion</h3><div class="when">When someone uploads files in the n8n form</div>
+  <div class="row">
+    <div class="box"><span class="n">1</span><b>Upload form</b><small>PDF, DOCX, TXT, CSV, MD · several files at once</small></div>
+    <div class="arr"></div>
+    <div class="box"><span class="n">2</span><b>Split files</b><small>one item per file, name kept as <code>fichier</code></small></div>
+    <div class="arr"></div>
+    <div class="box"><span class="n">3</span><b>Read &amp; chunk</b><small>text extracted by type, cut into <code>1000</code> chars, <code>200</code> overlap</small></div>
+    <div class="arr"></div>
+    <div class="box"><span class="n">4</span><b>Embed</b><small>each chunk becomes a vector, <code>gemini-embedding-001</code></small></div>
+    <div class="arr"></div>
+    <div class="box"><span class="n">5</span><b>Insert</b><small>chunk + vector + source file stored</small></div>
+  </div>
+</div>
+
+<div class="store"><div class="cyl"><div class="b"></div><div class="m"></div><div class="t"></div></div>
+  <div><b>Vector store</b><small>key <code>documents_entreprise</code><br>search by meaning, top <code>6</code> chunks</small></div>
+</div>
+<div class="vl" style="left:1241px;top:325px;height:48px"></div><div class="ah" style="left:1236px;top:371px"></div>
+<div class="vl" style="left:970px;top:476px;height:86px"></div><div class="ah" style="left:965px;top:561px"></div>
+<span class="tagw" style="left:1254px;top:338px">write</span>
+<span class="tagw" style="left:984px;top:512px">read</span>
+<div class="lane b">
+  <h3>2 · Question answering</h3><div class="when">When an employee asks a question in the chat</div>
+  <div class="row">
+    <div class="box"><span class="n">1</span><b>Chat</b><small>“Which region misses its rice target?”</small></div>
+    <div class="arr"></div>
+    <div class="box dark"><span class="n">2</span><b>AI agent</b><small>Gemini, temp. <code>0.2</code>, memory of the last <code>10</code> messages</small></div>
+    <div class="arr"></div>
+    <div class="box"><span class="n">3</span><b>Decides to search</b><small>turns the question into one or more queries</small></div>
+    <div class="arr"></div>
+    <div class="box"><span class="n">4</span><b>Retrieve</b><small>question embedded with the same model, closest chunks returned</small></div>
+    <div class="arr"></div>
+    <div class="box"><span class="n">5</span><b>Answer</b><small>direct answer, source file, “À retenir” insights, or “not found”</small></div>
+  </div>
+</div>
+</body></html>
